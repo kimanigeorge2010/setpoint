@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setpoint — Closed-Loop Physiological AI</title>
+<meta name="description" content="Setpoint is a closed-loop physiological AI platform — an initiative of Circlio Technologies Limited. Reading the body before it becomes the clinic.">
+<script>document.documentElement.classList.add('js-reveal');</script>
+<style>
+  :root{
+    --dark:#0B2E33;
+    --dark-alt:#0F3B41;
+    --primary:#028090;
+    --secondary:#00A896;
+    --accent:#02C39A;
+    --ink:#0E1B1F;
+    --muted:#5C7378;
+    --card:#F3F8F8;
+    --line:rgba(255,255,255,0.12);
+    --line-dark:#DCE7E8;
+    --serif: Cambria, Georgia, "Times New Roman", serif;
+    --sans: Calibri, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--dark);
+    color:#EAF3F2;
+    font-family:var(--sans);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
+
+  .wrap{max-width:1140px; margin:0 auto; padding:0 28px;}
+
+  /* ---------- Eyebrow bar ---------- */
+  .eyebrow-bar{
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow-bar .wrap{display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;}
+  .eyebrow{
+    font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--accent); font-weight:700;
+  }
+  .eyebrow-bar .back{
+    font-size:12px; color:#9FC4C6; text-decoration:none; letter-spacing:.5px;
+  }
+  .eyebrow-bar .back:hover{color:var(--accent);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:96px 0 120px;
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:48px;
+    align-items:center;
+    position:relative;
+    z-index:2;
+  }
+  .hero h1{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(40px, 6vw, 68px);
+    line-height:1.04;
+    color:#fff;
+    margin-bottom:22px;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 span{color:var(--accent);}
+  .hero .tagline{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:clamp(17px,2vw,21px);
+    color:#C9DEDF;
+    margin-bottom:20px;
+    max-width:520px;
+  }
+  .hero .positioning{
+    font-size:15px;
+    color:#9FC4C6;
+    max-width:480px;
+    margin-bottom:32px;
+  }
+  .hero .positioning strong{color:var(--accent); font-weight:600;}
+  .cta-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    display:inline-block;
+    padding:13px 26px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+    text-decoration:none;
+    letter-spacing:.2px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn-primary{background:var(--accent); color:var(--dark);}
+  .btn-primary:hover{transform:translateY(-1px); background:#0FE0AC;}
+  .btn-ghost{border:1px solid var(--line); color:#EAF3F2;}
+  .btn-ghost:hover{border-color:var(--accent); color:var(--accent);}
+
+  /* ---------- Gauge (signature element) ---------- */
+  .gauge-wrap{
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .gauge-caption{
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#6FA5A8; text-align:center; width:100%;
+  }
+  #needle{ transform-origin:150px 150px; }
+  .target-arc{ opacity:0; }
+  .glow-dot{ opacity:0; }
+
+  /* background ambient shapes */
+  .amb{position:absolute; border-radius:50%; z-index:1; pointer-events:none;}
+  .amb-1{width:520px; height:520px; right:-180px; top:-220px; background:var(--dark-alt);}
+  .amb-2{width:260px; height:260px; right:-40px; top:-40px; background:var(--primary); opacity:.35;}
+
+  /* ---------- Sections generic ---------- */
+  section{padding:88px 0;}
+  .section-head{max-width:640px; margin-bottom:52px;}
+  .section-eyebrow{
+    font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--secondary); font-weight:700; margin-bottom:14px;
+  }
+  .section-title{
+    font-family:var(--serif); font-weight:700;
+    font-size:clamp(26px,3.4vw,36px);
+    color:#fff; line-height:1.15;
+  }
+  .section-sub{color:#9FC4C6; font-size:15px; margin-top:14px;}
+
+  /* ---------- The Loop ---------- */
+  .loop-section{background:var(--dark-alt);}
+  .loop-track{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:8px; flex-wrap:wrap; position:relative;
+  }
+  .loop-step{
+    flex:1 1 140px; min-width:130px; text-align:center; position:relative;
+  }
+  .loop-step .icon{
+    width:64px; height:64px; border-radius:50%;
+    background:var(--secondary);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 14px;
+  }
+  .loop-step:nth-child(6) .icon{background:var(--accent);}
+  .loop-step .icon svg{width:28px; height:28px; stroke:#fff; fill:none; stroke-width:2;}
+  .loop-step .label{font-size:12px; font-weight:700; letter-spacing:1px; color:var(--accent); margin-bottom:6px;}
+  .loop-step .desc{font-size:12.5px; color:#B9D4D3;}
+  .loop-arrow{
+    align-self:center; color:#5C8A8C; font-size:20px; padding-top:22px;
+    flex:0 0 auto;
+  }
+  .loop-repeat{
+    text-align:center; margin-top:36px; color:var(--secondary);
+    font-style:italic; font-size:14px;
+  }
+
+  /* ---------- Thesis ---------- */
+  .thesis-card{
+    background:var(--dark-alt);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:52px clamp(24px,6vw,64px);
+    text-align:center;
+  }
+  .thesis-card p.q{
+    font-family:var(--serif); font-weight:700; font-style:italic;
+    font-size:clamp(22px,3.2vw,30px);
+    color:#fff; line-height:1.3; max-width:820px; margin:0 auto 20px;
+  }
+  .thesis-card p.a{color:#9FC4C6; font-size:14.5px; max-width:640px; margin:0 auto;}
+
+  /* ---------- Roadmap ---------- */
+  .roadmap-grid{
+    display:flex; flex-wrap:wrap; gap:16px;
+  }
+  .gen-card{
+    flex:1 1 240px;
+    background:var(--card); color:var(--ink);
+    border-radius:10px; padding:24px 20px;
+  }
+  .gen-card .n{font-family:var(--serif); font-weight:700; font-size:26px; color:var(--primary);}
+  .gen-card h3{font-family:var(--serif); font-size:16px; margin:10px 0 8px;}
+  .gen-card p{font-size:12px; color:var(--muted); margin-bottom:14px;}
+  .tag{
+    display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.5px;
+    text-transform:uppercase; padding:5px 10px; border-radius:20px;
+    background:var(--secondary); color:#fff;
+  }
+  .gen-card:nth-child(3) .tag, .gen-card:nth-child(4) .tag{background:#B9C7C8; color:var(--dark);}
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:44px 0 56px;
+  }
+  footer .wrap{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap:wrap; gap:24px;
+  }
+  footer .brand-line{font-size:13px; color:#9FC4C6; max-width:420px;}
+  footer .brand-line strong{color:#EAF3F2;}
+  footer .meta{font-size:12px; color:#5C8A8C; text-align:right;}
+  footer .confidential{
+    margin-top:6px; font-size:10.5px; letter-spacing:1px; text-transform:uppercase;
+    color:#4A7477;
+  }
+
+  @media (max-width:820px){
+    .hero .wrap{grid-template-columns:1fr;}
+    .gauge-wrap{order:-1; margin-bottom:12px;}
+    .loop-track{flex-direction:column; align-items:stretch;}
+    .loop-arrow{transform:rotate(90deg); padding:4px 0; align-self:center;}
+  }
+  @media (max-width:480px){
+    .roadmap-grid{flex-direction:column;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="eyebrow-bar">
+    <div class="wrap">
+      <span class="eyebrow">A Circlio Technologies Initiative</span>
+      <a class="back" href="https://circlio-technologies.github.io/">← Circlio Technologies</a>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="amb amb-1"></div>
+    <div class="amb amb-2"></div>
+    <div class="wrap">
+      <div>
+        <h1>Reading the body<br>before it becomes<br>the <span>clinic.</span></h1>
+        <p class="tagline">Setpoint — closed-loop physiological AI</p>
+        <p class="positioning">A closed-loop system that infers physiological state from biosignals and delivers a calibrated intervention to shift a <strong>measurable regulatory output</strong> — toward a target range.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#loop">See how it works</a>
+          <a class="btn btn-ghost" href="mailto:george.kimani@circlio.co">Request the deck</a>
+        </div>
+      </div>
+      <div class="gauge-wrap">
+        <svg width="300" height="220" viewBox="0 0 300 240" aria-hidden="true">
+          <path d="M 40 190 A 110 110 0 1 1 260 190" fill="none" stroke="#1B4A50" stroke-width="14" stroke-linecap="round"/>
+          <path id="targetArc" class="target-arc" d="M 118 92 A 110 110 0 0 1 182 92" fill="none" stroke="#02C39A" stroke-width="14" stroke-linecap="round"/>
+          <g id="needle">
+            <line x1="150" y1="150" x2="150" y2="58" stroke="#EAF3F2" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="150" cy="150" r="9" fill="#EAF3F2"/>
+          </g>
+          <circle id="glowDot" class="glow-dot" cx="150" cy="58" r="5" fill="#02C39A"/>
+        </svg>
+        <span class="gauge-caption">Settling on the setpoint</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="loop-section" id="loop">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-eyebrow">The Invention</div>
+        <h2 class="section-title">An AI control layer for human physiology.</h2>
+        <p class="section-sub">The wristband is the first interface — not the whole story. Every cycle updates the individual's personal response model.</p>
+      </div>
+
+      <div class="loop-track" id="loopTrack">
+        <div class="loop-step"><div class="icon"><svg viewBox="0 0 24 24"><path d="M2 12h4l2-7 4 14 3-9 2 5h5"/></svg></div><div class="label">SENSE</div><div class="desc">Multimodal biosignals</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5c0 2 1 3 1 5v3a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3c0-2 1-3 1-5a5 5 0 0 0-5-5z"/><line x1="9" y1="21" x2="15" y2="21"/></svg></div><div class="label">UNDERSTAND</div><div class="desc">Individual state</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5"/></svg></div><div class="label">PREDICT</div><div class="desc">What's emerging</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><div class="icon"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><line x1="12" y1="2" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="2" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="22" y2="12"/></svg></div><div class="label">INTERVENE</div><div class="desc">Calibrated action</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 8-9"/></svg></div><div class="label">MEASURE</div><div class="desc">Did it shift?</div></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 3v6L4 20h16l-5-11V3"/></svg></div><div class="label">LEARN</div><div class="desc">Update the model</div></div>
+      </div>
+      <p class="loop-repeat">↺ Every cycle updates the individual's personal response model — the loop closes and repeats.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="thesis-card">
+        <p class="q">Could AI learn an individual's biological control system well enough to intervene before disease symptoms are clinically apparent?</p>
+        <p class="a">We don't assume the controller works. We build the evidence that tells us whether it does.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-eyebrow">Roadmap</div>
+        <h2 class="section-title">Four generations, one control layer.</h2>
+      </div>
+      <div class="roadmap-grid" id="roadmapGrid">
+        <div class="gen-card"><div class="n">01</div><h3>Detect → Nudge</h3><p>Wristband detects stress; delivers haptic/breathing intervention.</p><span class="tag">Shippable MVP</span></div>
+        <div class="gen-card"><div class="n">02</div><h3>Detect → Coordinate</h3><p>Wearable inference drives external, non-invasive neuromodulation.</p><span class="tag">Near frontier</span></div>
+        <div class="gen-card"><div class="n">03</div><h3>Model → Modulate</h3><p>Multi-sensor AI physiological model in a true closed loop.</p><span class="tag">Research, 3–5 yr</span></div>
+        <div class="gen-card"><div class="n">04</div><h3>Predict → Preempt</h3><p>Individualized model targets dysfunction pre-symptomatically.</p><span class="tag">Research, 5–10 yr</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <p class="brand-line"><strong>Setpoint</strong> is a closed-loop physiological AI initiative developed by <strong>Circlio Technologies Limited</strong>, Nairobi, Kenya.</p>
+      <div class="meta">
+        george.kimani@circlio.co<br>
+        <span class="confidential">Investor material — confidential</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // Gauge needle settle animation
+  (function(){
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const needle = document.getElementById('needle');
+    const targetArc = document.getElementById('targetArc');
+    const glowDot = document.getElementById('glowDot');
+    if(reduce){
+      needle.style.transform = 'rotate(-18deg)';
+      targetArc.style.opacity = '1';
+      glowDot.style.opacity = '1';
+      return;
+    }
+    const swings = [55,-40,28,-16,8,-18];
+    let delay = 300;
+    swings.forEach((deg,i)=>{
+      setTimeout(()=>{ needle.style.transition = 'transform .55s cubic-bezier(.4,0,.2,1)'; needle.style.transform = `rotate(${deg}deg)`; }, delay);
+      delay += 550;
+    });
+    setTimeout(()=>{
+      targetArc.style.transition = 'opacity .8s ease';
+      targetArc.style.opacity = '1';
+      glowDot.style.transition = 'opacity .8s ease';
+      glowDot.style.opacity = '1';
+    }, delay + 100);
+  })();
+
+  // Scroll reveal: intentionally none — content stays reliably visible.
+</script>
+</body>
+</html>
